@@ -1,0 +1,28 @@
+services:
+  coordinator:
+    build: .
+    command: python /app/src/coordinator.py
+    ports:
+      - "8080:8080"
+    depends_on:
+      - worker-1
+      - worker-2
+      - worker-3
+
+  worker-1:
+    build: .
+    environment:
+      - WORKER_ID=worker-1
+    command: python /app/src/worker.py
+
+  worker-2:
+    build: .
+    environment:
+      - WORKER_ID=worker-2
+    command: python /app/src/worker.py
+
+  worker-3:
+    build: .
+    environment:
+      - WORKER_ID=worker-3
+    command: python /app/src/worker.py

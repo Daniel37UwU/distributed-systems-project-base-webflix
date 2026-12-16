@@ -1,0 +1,42 @@
+[
+  {
+    "archivo": "clip_01_intro.bin",
+    "tamano_bytes": 1048576,
+    "sha256_origen": "a5a36c46eea1a59813282a8f1b31637f72d539f6ba7f15a72db808bf9b227d7d"
+  },
+  {
+    "archivo": "clip_02_escena1.bin",
+    "tamano_bytes": 1048576,
+    "sha256_origen": "02450c85c73b4935cd2f4e69a6c6b63f316a26adb3f813eda655a9b0352797f6"
+  },
+  {
+    "archivo": "clip_03_avance.bin",
+    "tamano_bytes": 1048576,
+    "sha256_origen": "abb453033e789eb0d32e2dd1ca7dd8e244621210cfb1410e4fd72044951cab47"
+  },
+  {
+    "archivo": "clip_04_escena2.bin",
+    "tamano_bytes": 1048576,
+    "sha256_origen": "6e00532572c99651e403fef983607af2c8aeb25d44ed9ddf2ca4b790c58cc62f"
+  },
+  {
+    "archivo": "clip_05_resumen.bin",
+    "tamano_bytes": 6291456,
+    "sha256_origen": "f8be2e26a89ed57250f0021a4495cd597a384f0236995c5b21a0d8964e67a5ea"
+  },
+  {
+    "archivo": "clip_06_escena3.bin",
+    "tamano_bytes": 6291456,
+    "sha256_origen": "ad2de0b7acc5313c7940f49277c5dce0682c7bd5b11d80080e0ce2328fac74f9"
+  },
+  {
+    "archivo": "clip_07_creditos.bin",
+    "tamano_bytes": 6291456,
+    "sha256_origen": "25fdb6767c8d196966290afe4acd74b8ecc1a0bebcd58e970fd9dd46cccacd94"
+  },
+  {
+    "archivo": "clip_08_final.bin",
+    "tamano_bytes": 6291456,
+    "sha256_origen": "468f6c3009de3b708c017f7683928579a1cb6ee255f43bab7bb21a175d912e67"
+  }
+]

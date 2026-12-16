@@ -1,93 +1,58 @@
-# Proyecto integrador — Sistemas Distribuidos
+# Proyecto: Escenario 09 — Webflix (DDJNE)
 
-Esta base contiene las instrucciones, escenarios asignados, plantillas y entornos de desarrollo para el proyecto integrador del curso. **No contiene una solución de referencia.** Cada alumno trabajará en su propio fork y resolverá solamente el escenario que le corresponde.
+Prototipo de procesamiento distribuido y reproducible de archivos sintéticos inspirado en pipelines de preparación de medios, implementado con un **Coordinador** y hasta **3 Workers** independientes comunicados por HTTP/JSON dentro de Docker Compose.
 
-## Cómo empezar
+## Problema que resolveré
+Un equipo de ingeniería de medios (Webflix) necesita procesar lotes heterogéneos de archivos (4 clips de 1 MB y 4 clips de 6 MB) aplicando una transformación determinista (compresión `gzip` bloque por bloque y verificación de integridad `SHA-256`). El reto consiste en procesar lotes de forma reproducible, medir cuándo el paralelismo compensa el costo de red y evitar que una interrupción silenciosa deje archivos corruptos sin detectar.
 
-1. En GitHub, crea tu propio **fork** de [`jrenewhite/distributed-systems-project-base`](https://github.com/jrenewhite/distributed-systems-project-base). No trabajes directamente en el repositorio fuente.
-2. Clona tu fork y abre esa carpeta en VS Code.
-3. Elige un solo Dev Container de la tabla siguiente. En VS Code ejecuta **Dev Containers: Reopen in Container** y selecciona el entorno de tu lenguaje. También puedes iniciarlo con la instrucción de terminal indicada.
-4. Trabaja en tu fork, registra decisiones y evidencia con las plantillas y conserva instrucciones que permitan reproducir tu solución.
+## Por qué distribuir
+- **Alternativa centralizada razonable:** Un único proceso local (`src/local_runner.py`) que lee los archivos secuencialmente desde disco y los comprime sin serialización ni red. En nuestra línea base procesó los 8 archivos (28 MB) en **1033.05 ms**.
+- **Qué necesidad resuelve la distribución:** Permite escalar el cómputo de archivos independientes en paralelo entre múltiples nodos (`worker-1`, `worker-2`, `worker-3`) y aislar fallos parciales: si un nodo se interrumpe a mitad de una transferencia, los demás trabajadores continúan y el Coordinador registra exactamente qué archivo quedó `INCOMPLETO` (`HTTP 207`).
 
-No se crean cinco repositorios de proyectos por escenario: hay una sola base y cada alumno crea su propio fork.
+## Cómo ejecutar
 
-## Entornos disponibles
+1. **Levantar la arquitectura distribuida (Coordinador + 3 Workers):**
+   ```bash
+   make up
+   ```
 
-Cada Dev Container tiene su propio runtime y Dockerfile. Se construye e inicia únicamente el entorno seleccionado; los otros cuatro no se levantan.
+2. **Ejecutar pruebas automatizadas (`unittest`):**
+   ```bash
+   make test
+   ```
 
-| Lenguaje | Entorno | Versiones base | Inicio desde la raíz del repositorio |
-| --- | --- | --- | --- |
-| Python | `python` | Python 3.12 | `devcontainer up --workspace-folder . --config .devcontainer/python/devcontainer.json` |
-| Java | `java` | JDK 21, Maven 3.10.2 | `devcontainer up --workspace-folder . --config .devcontainer/java/devcontainer.json` |
-| JavaScript | `javascript` | Node.js 26 LTS, npm incluido | `devcontainer up --workspace-folder . --config .devcontainer/javascript/devcontainer.json` |
-| C# | `csharp` | .NET SDK 10 LTS | `devcontainer up --workspace-folder . --config .devcontainer/csharp/devcontainer.json` |
-| Go | `go` | Go 1.27.4 | `devcontainer up --workspace-folder . --config .devcontainer/go/devcontainer.json` |
+3. **Ejecutar la batería de experimentos (línea base, 1w, 2w, 3w y fallo controlado):**
+   ```bash
+   make bench
+   ```
 
-Se necesita Docker Engine/Desktop y VS Code con la extensión Dev Containers, o bien Docker y Dev Container CLI para usar los comandos. El contenedor de desarrollo incluye el runtime elegido, Git, Make, `curl`, `jq`, utilidades DNS, `protoc`, `grpcurl` y Docker CLI con Compose v2. Docker Compose servirá para levantar procesos, proxies, colas, workers u otros servicios que requiera la arquitectura que diseñes; no se inicia ninguna arquitectura de ejemplo automáticamente.
+4. **Limpiar contenedores y salidas temporales:**
+   ```bash
+   make clean
+   ```
 
-Las bibliotecas y generadores específicos del proyecto se agregan con el administrador del lenguaje elegido (pip, Maven, npm, NuGet o módulos Go). El JDK proporciona Java RMI. COM/DCOM, CORBA/IDL, LVS, Beowulf, GridEngine y Slurm se estudian como tecnologías históricas o comparativas y no se requieren como SDKs dentro de los cinco entornos.
+## Evidencia
+Las mediciones completas se registran en `experiments/experiment-log.csv` y se validan con `tests/test_webflix.py` (`3 tests OK`):
 
-Para comprobar herramientas desde un Dev Container ya iniciado:
+| Ejecución | Modo | Workers | Tiempo total | Resultado |
+| --- | --- | --- | --- | --- |
+| Línea base centralizada | Centralizado local | 1 | `1033.05 ms` | `8/8 COMPLETADO` |
+| Distribuido 1 worker | Distribuido HTTP | 1 | `2498.64 ms` | `8/8 COMPLETADO` |
+| Distribuido 2 workers | Distribuido HTTP | 2 | `1529.81 ms` | `8/8 COMPLETADO` |
+| Distribuido 3 workers | Distribuido HTTP | 3 | `782.49 ms` | `8/8 COMPLETADO` |
+| Fallo controlado | Distribuido HTTP | 3 | `677.77 ms` | `7 COMPLETADO, 1 INCOMPLETO (HTTP 207)` |
 
-```bash
-./scripts/check-tooling.sh python
-./scripts/smoke-network.sh
-```
+**Conclusiones de las mediciones:**
+- **Costo de red vs. paralelismo:** Con 1 solo worker remoto el tiempo sube de `1033.05 ms` a `2498.64 ms` por el costo de codificación Base64 y transferencia HTTP. Al escalar a 2 workers baja a `1529.81 ms`, y con 3 workers (`782.49 ms`) supera al proceso local en un **24.2 %**.
+- **Determinismo e integridad:** Todas las corridas producen exactamente las mismas huellas `SHA-256` (`mtime=0` en `gzip`), y ante la caída simulada de `clip_04_escena2.bin`, el sistema responde `207 Multi-Status` registrando el trabajo incompleto sin detener los demás nodos.
 
-Cambia `python` por `java`, `javascript`, `csharp` o `go` según el entorno que levantaste. La prueba de red usa una red Compose local temporal y se limpia al terminar.
+## Límites y tradeoffs
+- **Overhead de serialización Base64/JSON:** Enviar archivos binarios dentro de payloads JSON incrementa ~33 % el volumen transferido en memoria y red.
+- **Reparto *round-robin* estático:** Asignar archivos por turno fijo puede generar desbalanceo temporal cuando los archivos tienen distintos tamaños.
+- **Fuera de alcance:** Reintento automático de tareas `INCOMPLETO` hacia otro worker saludable y almacenamiento distribuido persistente.
 
-## Asignaciones y escenarios
-
-Las iniciales identifican la elección indicada para cada estudiante. La base contiene cinco escenarios elegidos; cada fork conserva este índice, pero cada alumno debe desarrollar solo el escenario asignado a sus iniciales.
-
-| Iniciales | Escenario |
-| --- | --- |
-| CCH | [TaskHive](scenarios/escenario-10-taskhive.pdf) |
-| DDJNE | [Webflix](scenarios/escenario-09-webflix.pdf) |
-| AEFG | [UniEventos](scenarios/escenario-08-unieventos.pdf) |
-| JERG | [CaféNube](scenarios/escenario-02-cafenube.pdf) |
-| JALC | [LabTrack](scenarios/escenario-06-labtrack.pdf) |
-
-### CCH — TaskHive: asignación y seguimiento de trabajos
-
-Diseña un prototipo que reciba tareas seguras de dos tipos, las distribuya entre al menos dos trabajadores y permita consultar el estado y resultado de cada tarea por su identidad. El problema central es saber qué trabajador atendió cada trabajo y qué ocurre si falla o se reintenta. Define cómo se distingue un reintento de una tarea nueva y cómo se evita ejecutar código arbitrario. Una comparación entre un trabajador único y varios trabajadores puede mostrar cuándo la distribución ayuda y qué costo agrega.
-
-### DDJNE — Webflix: procesamiento reproducible de archivos
-
-Diseña un proceso que tome un lote pequeño de archivos sintéticos, aplique una transformación determinista y reúna resultados identificables. Compara una ejecución centralizada con una ejecución en varios workers y mide el tiempo o capacidad con un procedimiento repetible. Considera qué sucede cuando se interrumpe un archivo y cómo se registran los trabajos incompletos. No uses material con copyright ni implementes una plataforma de streaming; no se requiere codificación real de video.
-
-### AEFG — UniEventos: cupo limitado con solicitudes concurrentes
-
-Simula un evento de aforo fijo y recibe solicitudes concurrentes de reservación. El problema es preservar el cupo disponible bajo concurrencia y responder con claridad si una solicitud queda confirmada o rechazada. Demuestra que las reservas confirmadas nunca superan el aforo y define el resultado de repetir la misma solicitud después de un timeout. No se requieren pagos, boletos ni datos personales reales.
-
-### JERG — CaféNube: pedidos repetidos durante un pico
-
-Simula un menú pequeño y una operación de recepción de pedidos con identificadores, además de una forma de consultar su estado. Genera un pico reproducible de solicitudes y reenvía deliberadamente una petición para estudiar cómo evitar que el mismo pedido se procese dos veces. Registra respuestas, tiempos y el efecto de una demora o interrupción. Pagos, inventario real y plataformas comerciales quedan fuera del alcance.
-
-### JALC — LabTrack: análisis asíncrono consultable
-
-Diseña un flujo que acepte un trabajo de análisis determinista sobre datos sintéticos, lo asigne a uno o más workers y permita consultar su estado y resultado sin mantener una petición abierta durante todo el procesamiento. Simula la caída de un worker y explica si el trabajo se reintenta, se recupera o queda fallido; identifica qué pasa al repetir una solicitud. No uses muestras biológicas, datos médicos ni información personal.
-
-## Requisitos comunes
-
-El proyecto debe demostrar una necesidad concreta de distribución y comparar la propuesta con una alternativa centralizada razonable. La solución debe incluir:
-
-- Al menos dos procesos o servicios independientes que se comuniquen por red.
-- Una operación remota observable con contrato, entradas, salidas y manejo de errores explicados.
-- Una propiedad distribuida pertinente al escenario: coordinación, mensajería, paralelismo, balanceo, escalabilidad o resiliencia. No es necesario implementar todas.
-- Al menos un fallo controlado, con evidencia de degradación, recuperación o límite observado.
-- Ejecución reproducible, pruebas, logs o métricas relevantes y una explicación de costos y tradeoffs.
-
-Puedes elegir cualquiera de los cinco lenguajes soportados. No es necesario implementar COM/DCOM, RMI, CORBA, LVS o HPC en tu solución; esos temas se estudian en las sesiones correspondientes. Las plantillas de [`templates/`](templates/) son guías vacías, no respuestas.
-
-## Estructura de tu fork
-
-Se recomienda mantener en la raíz un `README.md` con el problema, cómo ejecutar y probar la solución, y enlaces a:
-
-- `architecture.md`: diagrama y recorrido de una operación.
-- `decisions/`: decisiones técnicas y alternativa centralizada considerada.
-- `experiments/`: mediciones, configuraciones y observaciones.
-- `tests/`: comprobaciones reproducibles.
-- `AI_USAGE.md`: declaración breve del apoyo de IA, revisión y decisiones verificadas.
-
-Copia las plantillas que necesites desde [`templates/`](templates/) y adáptalas a tu caso. No hay una arquitectura, base de datos, cola, proxy o framework obligatorio. Las fechas, modalidad de entrega y rúbrica final se comunicarán por separado.
+## Documentación complementaria
+- `architecture.md`: Diagrama de nodos, tabla de códigos HTTP (`200`, `207`, `400/422`, `404`, `502`), ciclo de estados y recorrido remoto.
+- `decisions/decision-record.md`: Registro de decisiones técnicas y comparación contra la alternativa centralizada.
+- `tests/test-plan.md`: Plan de pruebas y pasos de reproducibilidad.
+- `AI_USAGE.md`: Declaración del apoyo de IA y verificación propia.

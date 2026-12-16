@@ -1,0 +1,96 @@
+{
+  "modo": "centralizado",
+  "workers": 1,
+  "total_archivos": 8,
+  "tiempo_total_ms": 2268.6,
+  "resultados": [
+    {
+      "archivo": "clip_01_intro.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 2,
+      "bytes_originales": 1048576,
+      "bytes_comprimidos": 705050,
+      "sha256_origen": "73764ad22ffd62a2f152de29957be6b7d684f20149efc8972bddf2f851750bed",
+      "sha256_resultado": "834b8122d46934103c1eb5cc3eeab043390ef0457b0e6e5c05a92eec36bc364b",
+      "duracion_ms": 174.33
+    },
+    {
+      "archivo": "clip_02_escena1.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 12,
+      "bytes_originales": 6291456,
+      "bytes_comprimidos": 4229027,
+      "sha256_origen": "0f788e478822da6dcd8266e5241e2f577026aae06368e03588a4193200409dd8",
+      "sha256_resultado": "207e7e6f0e2e684bef0024389972771b5c9497bc40030d2db5174a7b189661e7",
+      "duracion_ms": 470.42
+    },
+    {
+      "archivo": "clip_03_avance.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 2,
+      "bytes_originales": 1048576,
+      "bytes_comprimidos": 705047,
+      "sha256_origen": "00591a22b131629cae75127ae2aeda2cd6ed15fb2c17be39aad3f9541e525f33",
+      "sha256_resultado": "95d4687764992cb0530cf5c7ea85043e6df13b8ed7690dc82fec0945c6f8d2b0",
+      "duracion_ms": 102.62
+    },
+    {
+      "archivo": "clip_04_escena2.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 12,
+      "bytes_originales": 6291456,
+      "bytes_comprimidos": 4229036,
+      "sha256_origen": "3ff67bc3e0a3c191c148df0040bac856c20765fd9678713ee7e81bc07007e721",
+      "sha256_resultado": "2a7caa818990f5d71eda07f4c172698a1dd4d0cf5d3b48a9e1acd3610c733526",
+      "duracion_ms": 494.06
+    },
+    {
+      "archivo": "clip_05_resumen.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 2,
+      "bytes_originales": 1048576,
+      "bytes_comprimidos": 705025,
+      "sha256_origen": "aab64260467e0095779ae47212f4bdf6836f9f0b089baa41680794e41eb9b58b",
+      "sha256_resultado": "c0da5af2fd909c8e87dea0681e939109687c48dc681a1180b67f703d38c89890",
+      "duracion_ms": 113.35
+    },
+    {
+      "archivo": "clip_06_escena3.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 12,
+      "bytes_originales": 6291456,
+      "bytes_comprimidos": 4228989,
+      "sha256_origen": "5f3c9bedce0a5adaba832afef3e9818ca183c40b539d030995b0cb8534eca088",
+      "sha256_resultado": "6e4a192dde1ed0274e81a74bfb59a867fdb9bf4753f9dca54e524ba44d70a227",
+      "duracion_ms": 435.09
+    },
+    {
+      "archivo": "clip_07_creditos.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 2,
+      "bytes_originales": 1048576,
+      "bytes_comprimidos": 705018,
+      "sha256_origen": "ce506d31eab3d61a9626025099e71e9af6804a7813f24d1b830175e3d2b38273",
+      "sha256_resultado": "aef9d3d2a7c3a0dce09b4c567de04ab4a871f387de4c450b24da385c76b6948a",
+      "duracion_ms": 89.14
+    },
+    {
+      "archivo": "clip_08_final.bin",
+      "estado": "COMPLETADO",
+      "procesado_por": "local-single-process",
+      "bloques_procesados": 12,
+      "bytes_originales": 6291456,
+      "bytes_comprimidos": 4229022,
+      "sha256_origen": "474812c48eeba7a4c3b78b2bb8af2978ae27e758026be7f23edfec5d3032b607",
+      "sha256_resultado": "59183633923cc93bf78284ee960f5aa7e75ac56262c1fac3d73ee5b4a442142a",
+      "duracion_ms": 333.54
+    }
+  ]
+}
