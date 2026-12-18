@@ -28,6 +28,7 @@ bench: data
 	docker compose exec coordinator python /app/src/benchmark.py 2
 	docker compose exec coordinator python /app/src/benchmark.py 3
 	docker compose exec coordinator python /app/src/benchmark.py 3 clip_04_escena2.bin
+	docker compose cp coordinator:/app/experiments/experiment-log.csv experiments/experiment-log.csv
 
 clean:
 	docker compose down --rmi local
